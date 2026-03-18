@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero AI</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  color: white;
+}
+
+/* Smoky blue */
+body::before {
+  content: "";
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at bottom, rgba(0,100,255,0.25), transparent 60%);
+  filter: blur(80px);
+  z-index: -1;
+}
+
+/* Layout */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Home */
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+}
+
+.title {
+  font-size: 22px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Buttons */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.action-btn {
+  padding: 10px;
+  border-radius: 15px;
+  border: 1px solid #333;
+  background: #111;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Chat */
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: none;
+}
+
+.message {
+  padding: 8px;
+  margin: 6px 0;
+  border-radius: 10px;
+  max-width: 80%;
+  font-size: 14px;
+}
+
+.user {
+  background: #1a1a1a;
+  margin-left: auto;
+}
+
+.bot {
+  background: rgba(0,100,255,0.2);
+}
+
+/* Input (fixed like ChatGPT) */
+.input-box {
+  display: flex;
+  padding: 8px;
+  border-top: 1px solid #222;
+  position: sticky;
+  bottom: 0;
+  background: black;
+}
+
+input {
+  flex: 1;
+  padding: 10px;
+  background: #111;
+  border: none;
+  color: white;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+button {
+  margin-left: 8px;
+  padding: 10px;
+  background: #0066ff;
+  border: none;
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div class="home" id="home">
+    <div class="title">Welcome to Zero</div>
+
+    <div class="actions">
+      <div class="action-btn" onclick="quick('Create image')">🎨 Image</div>
+      <div class="action-btn" onclick="quick('Help me write')">✍️ Write</div>
+      <div class="action-btn" onclick="quick('Code')">💻 Code</div>
+      <div class="action-btn" onclick="quick('Summarize')">📄 Summarize</div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-box" id="chatBox"></div>
+
+  <!-- INPUT -->
+  <div class="input-box">
+    <input id="input" placeholder="Ask Zero..." onkeypress="if(event.key==='Enter') send()">
+    <button onclick="send()">➤</button>
+  </div>
+
+</div>
+
+<script>
+let started = false;
+
+function quick(text) {
+  document.getElementById("input").value = text;
+  send();
+}
+
+function send() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!started) {
+    document.getElementById("home").style.display = "none";
+    document.getElementById("chatBox").style.display = "block";
+    started = true;
+  }
+
+  addMessage(text, "user");
+
+  setTimeout(() => {
+    addMessage(getReply(text), "bot");
+  }, 400);
+
+  input.value = "";
+}
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chatBox");
+
+  const msg = document.createElement("div");
+  msg.className = "message " + type;
+  msg.innerText = text;
+
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getReply(input) {
+  input = input.toLowerCase();
+
+  if (input.includes("hello")) return "Hi 👋 I'm Zero";
+  if (input.includes("code")) return "What code do you need?";
+  if (input.includes("write")) return "Tell me what to write ✍️";
+  if (input.includes("image")) return "Image feature needs API 🎨";
+
+  return "Zero: " + input;
+}
+</script>
+
+</body>
+</html>
